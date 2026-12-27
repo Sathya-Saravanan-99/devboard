@@ -1,0 +1,141 @@
+openapi: 3.0.3
+info:
+  title: DevBoard API
+  version: 1.0.0
+  description: >
+    Personal portfolio project API — JWT auth, projects and tasks.
+    All /api/projects and /api/tasks routes require a Bearer token.
+servers:
+  - url: http://localhost:4000
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      summary: Health check
+      security: []
+      responses:
+        '200': { description: OK }
+  /api/auth/register:
+    post:
+      summary: Register a user
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, password]
+              properties:
+                name: { type: string }
+                email: { type: string, format: email }
+                password: { type: string, minLength: 8 }
+      responses:
+        '201': { description: Created; returns user and JWT }
+        '409': { description: Email already registered }
+        '422': { description: Validation failed }
+  /api/auth/login:
+    post:
+      summary: Log in
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string }
+      responses:
+        '200': { description: Returns user and JWT }
+        '401': { description: Invalid email or password }
+  /api/auth/me:
+    get:
+      summary: Current user
+      responses:
+        '200': { description: Current user }
+        '401': { description: Missing or invalid token }
+  /api/projects:
+    get:
+      summary: List my projects (with task counts)
+      responses: { '200': { description: Projects } }
+    post:
+      summary: Create a project
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string, maxLength: 120 }
+                description: { type: string, maxLength: 1000 }
+      responses: { '201': { description: Created } }
+  /api/projects/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string }
+    get:
+      summary: Get one of my projects
+      responses: { '200': { description: Project }, '404': { description: Not found / not owned } }
+    patch:
+      summary: Update a project
+      responses: { '200': { description: Updated } }
+    delete:
+      summary: Delete a project and its tasks
+      responses: { '204': { description: Deleted } }
+  /api/tasks:
+    get:
+      summary: List my tasks with filters and pagination
+      parameters:
+        - { name: projectId, in: query, schema: { type: string } }
+        - { name: status, in: query, schema: { type: string, enum: [TODO, IN_PROGRESS, DONE] } }
+        - { name: search, in: query, schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: pageSize, in: query, schema: { type: integer, default: 20, maximum: 100 } }
+      responses: { '200': { description: Paginated tasks } }
+    post:
+      summary: Create a task in one of my projects
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title, projectId]
+              properties:
+                title: { type: string, maxLength: 200 }
+                description: { type: string }
+                status: { type: string, enum: [TODO, IN_PROGRESS, DONE] }
+                priority: { type: string, enum: [LOW, MEDIUM, HIGH] }
+                dueDate: { type: string, format: date-time }
+                projectId: { type: string }
+      responses: { '201': { description: Created }, '404': { description: Project not found / not owned } }
+  /api/tasks/stats/summary:
+    get:
+      summary: My task counts by status
+      responses: { '200': { description: Counts for TODO, IN_PROGRESS, DONE } }
+  /api/tasks/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string }
+    patch:
+      summary: Update a task (status, priority, title, due date)
+      responses: { '200': { description: Updated } }
+    delete:
+      summary: Delete a task
+      responses: { '204': { description: Deleted } }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

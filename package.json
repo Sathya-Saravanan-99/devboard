@@ -1,0 +1,20 @@
+{
+  "description": "DevBoard \u2014 a personal portfolio project: team task management with a Node/TypeScript API and Vue front-end",
+  "engines": {
+    "node": ">=22"
+  },
+  "name": "devboard",
+  "private": true,
+  "scripts": {
+    "build": "npm run build -w @devboard/api && npm run build -w @devboard/web",
+    "db:seed": "npm run db:seed -w @devboard/api",
+    "dev:api": "npm run dev -w @devboard/api",
+    "dev:web": "npm run dev -w @devboard/web",
+    "test": "npm run test -w @devboard/api"
+  },
+  "version": "1.0.0",
+  "workspaces": [
+    "apps/api",
+    "apps/web"
+  ]
+}

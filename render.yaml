@@ -1,0 +1,15 @@
+# Render Blueprint: one free web service serving the DevBoard demo
+# (Vue app + API on a single URL). Deploy via Render dashboard ->
+# New -> Blueprint -> connect this repo.
+services:
+  - type: web
+    name: devboard
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: JWT_SECRET
+        generateValue: true
+      # Ephemeral on the free tier; the demo account is re-seeded on boot.
+      - key: DATABASE_PATH
+        value: /tmp/devboard.db
